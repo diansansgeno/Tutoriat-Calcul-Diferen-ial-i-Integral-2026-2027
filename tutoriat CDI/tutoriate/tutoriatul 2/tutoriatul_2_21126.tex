@@ -1,0 +1,243 @@
+% !TeX program = xelatex
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[romanian]{babel}
+\usepackage{microtype}
+\usepackage[a4paper,margin=2.3cm]{geometry}
+\usepackage{parskip}
+\usepackage{enumitem}
+
+\usepackage{amsmath}
+\usepackage{amsthm}
+\usepackage{mathtools}
+\usepackage{bm}
+\usepackage{cancel}
+
+\usepackage{fontspec}
+\setmainfont{Constantia}
+\newfontfamily\constantiaheading{Constantia}[BoldFont = Constantia Bold]
+
+\usepackage{unicode-math}
+\setmathfont{Latin Modern Math} 
+
+\renewcommand{\tan}{\operatorname{tg}}
+\renewcommand{\cot}{\operatorname{ctg}}
+
+\theoremstyle{definition}
+\newtheorem{definition}{Definiție}[section]
+\newtheorem{example}[definition]{Exemplu}
+\newtheorem{exercise}[definition]{Exercițiu}
+\newtheorem{remark}[definition]{Observație}
+
+\theoremstyle{plain}
+\newtheorem{theorem}[definition]{Teoremă}
+\newtheorem{proposition}[definition]{Propoziție}
+\newtheorem{lemma}[definition]{Lemă}
+\newtheorem{corollary}[definition]{Corolar}
+
+\theoremstyle{remark}
+\newtheorem*{solution}{Soluție}
+\renewcommand{\proofname}{Demonstrație}
+
+\usepackage[hidelinks]{hyperref}
+\usepackage{cleveref}
+
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\dd}{\,\mathrm{d}}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\To}{\longrightarrow}
+\DeclareMathOperator{\sgn}{sgn}
+\DeclareMathOperator{\supp}{supp}
+
+\title{\textbf{Tutoriatul 2 de Calcul Diferențial și Integral}}
+\author{}
+\date{2.11.2026}
+
+\begin{document}
+\maketitle
+
+\section*{Comments}
+
+Hello, hello! Aici este cel de al doilea tutoriat pentru CDI. Vă rugăm să ne mai propuneți și voi exerciții pe care să le lucrăm: fie ele de la seminar sau nu.
+Enjoy. 
+
+\section{Teorie generală (Reminder)}
+
+\textit{REMINDER FORMULE DE BINOAME / TRINOAME / N-NOAME}
+
+\begin{enumerate}[label=\arabic*)]
+    \item \textbf{Diferența de puteri (se folosește foarte des la limite):}
+    \[
+        a^n - b^n = (a - b)(a^{n-1} + a^{n-2}b + \ldots + ab^{n-2} + b^{n-1}),
+    \]
+    pentru orice \(n \in \N\), nenul.
+    
+    \item \textbf{Suma de puteri (pentru \(n\) impar):}
+    \[
+        a^n + b^n = (a + b)(a^{n-1} - a^{n-2}b + \ldots - ab^{n-2} + b^{n-1}).
+    \]
+    
+    \item \textbf{Binomul lui Newton:}
+    \[
+        (a+b)^n = \sum_{k=0}^n \binom{n}{k} a^{n-k} b^k.
+    \]
+\end{enumerate}
+
+\section{Șiruri (Reminder)}
+
+\begin{remark}[Subșiruri și limite]
+    Dacă un șir \((x_n)\) este convergent la limita \(L\), atunci \textbf{orice} subșir al său este convergent la \(L\). 
+    Invers, dacă găsim două subșiruri care au limite diferite, atunci șirul inițial \textbf{nu este convergent} (nu are limită).
+\end{remark}
+
+\section{Topologie}
+
+\begin{definition}[Spațiu topologic]
+    Fie \(X\) o mulțime nevidă. O \textit{topologie} pe \(X\) este o submulțime \(\mathcal{T} \subseteq \mathcal{P}(X)\) (o familie de submulțimi ale lui \(X\), numite \textit{mulțimi deschise}) care îndeplinește următoarele axiome:
+    \begin{enumerate}
+        \item \textbf{Axioma mulțimilor triviale:} \(\emptyset \in \mathcal{T}\) și \(X \in \mathcal{T}\).
+        \item \textbf{Axioma intersecției finite:} \(\forall U_1, U_2 \in \mathcal{T} \implies U_1 \cap U_2 \in \mathcal{T}\).
+        \item \textbf{Axioma reuniunii arbitrare:} \(\forall \{U_i\}_{i \in I} \subseteq \mathcal{T} \implies \bigcup_{i \in I} U_i \in \mathcal{T}\).
+    \end{enumerate}
+    Perechea \((X, \mathcal{T})\) se numește \textit{spațiu topologic}.
+\end{definition}
+
+\begin{example}[Exemple de topologii]
+    Pe o mulțime nevidă \(X\), putem defini o infinitate de topologii. Cele mai importante trei sunt:
+    \begin{enumerate}[label=\arabic*)]
+        \item \textbf{Topologia trivială (indiscretă):} \(\mathcal{T}_{triv} = \{\emptyset, X\}\). Este cea mai săracă topologie.
+        \item \textbf{Topologia discretă:} \(\mathcal{T}_{disc} = \mathcal{P}(X)\). Toate submulțimile sunt deschise. Este cea mai bogată topologie.
+        \item \textbf{Topologia uzuală (pe \(\R\)):} \(\mathcal{T}_{uz} = \{ U \subseteq \R \mid \forall x \in U, \exists \eps > 0 \text{ a.î. } (x-\eps, x+\eps) \subseteq U \}\). O mulțime este deschisă dacă fiecare punct al ei are o mică „vecinătate” inclusă în mulțime.
+    \end{enumerate}
+\end{example}
+
+\begin{definition}[Mulțimi deschise și închise]
+    Fie \((X, \mathcal{T})\) un spațiu topologic.
+    \begin{itemize}
+        \item O submulțime \(U \subseteq X\) este \textbf{deschisă} dacă \(U \in \mathcal{T}\).
+        \item O submulțime \(F \subseteq X\) este \textbf{închisă} dacă complementara sa, \(X \setminus F\), este o mulțime deschisă.
+    \end{itemize}
+\end{definition}
+
+\begin{definition}[Spațiu separabil]
+    Un spațiu topologic \((X, \mathcal{T})\) se numește \textbf{separabil} dacă posedă o submulțime \textit{numărabilă} și \textit{densă} în \(X\). 
+    (O mulțime \(D\) este densă în \(X\) dacă închiderea sa este întreg spațiul \(X\)).
+\end{definition}
+
+\begin{definition}[Spațiu Hausdorff (sau \(T_2\))]
+    Un spațiu topologic \((X, \mathcal{T})\) se numește \textbf{Hausdorff} dacă pentru orice două puncte distincte \(x, y \in X\) (\(x \neq y\)), există două mulțimi deschise disjuncte \(U, V \in \mathcal{T}\) astfel încât \(x \in U\) și \(y \in V\) (\(U \cap V = \emptyset\)).
+\end{definition}
+
+\begin{example}[Exemple: Separabilitate și Hausdorff]
+    \begin{itemize}
+        \item \textbf{În \(\R\) (cu topologia uzuală):} Spațiul este \textbf{separabil} deoarece mulțimea numerelor raționale \(\Q\) este numărabilă și densă în \(\R\). De asemenea, este \textbf{Hausdorff} (orice spațiu metric este Hausdorff, putând alege vecinătăți disjuncte în jurul a două puncte distincte).
+        \item \textbf{În \(\R^n\):} Spațiul este \textbf{separabil} (submulțimea \(\Q^n\) este numărabilă și densă) și este \textbf{Hausdorff} (este un spațiu metric).
+    \end{itemize}
+\end{example}
+
+\begin{definition}[Mulțimi compacte]
+    O submulțime \(K \subseteq X\) a unui spațiu topologic se numește \textbf{compactă} dacă din orice acoperire cu mulțimi deschise a sa (adică \(K \subseteq \bigcup_{i \in I} U_i\), cu \(U_i \in \mathcal{T}\)), se poate extrage o subacoperire finită.
+\end{definition}
+
+\begin{theorem}[Heine-Borel (generalizare în \(\R^n\))]
+    În spațiul \(\R^n\) cu topologia uzuală, o submulțime este compactă \textbf{dacă și numai dacă} este \textbf{închisă și mărginită}.
+\end{theorem}
+
+\begin{example}[Deschis, închis, compact în \(\R\)]
+    \begin{itemize}
+        \item Intervalul \((0, 1)\) este \textbf{deschis}.
+        \item Intervalul \([0, 1]\) este \textbf{închis} și \textbf{compact} (este închis și mărginit).
+        \item Intervalul \([0, 1)\) nu este nici deschis, nici închis (și nici compact).
+    \end{itemize}
+\end{example}
+
+\begin{example}[Deschis, închis, compact în \(\R^n\)]
+    Fie \(\R^n\) dotat cu metrica euclidiană. Definim \textit{bila deschisă} de centru \(a\) și rază \(r\): \(B(a, r) = \{x \in \R^n \mid \|x - a\| < r\}\), și \textit{bila închisă}: \(\overline{B}(a, r) = \{x \in \R^n \mid \|x - a\| \le r\}\).
+    \begin{itemize}
+        \item \textbf{Mulțime deschisă:} Bila deschisă \(B(0, 1)\) este o mulțime deschisă.
+        \item \textbf{Mulțime închisă:} Bila închisă \(\overline{B}(0, 1)\) este o mulțime închisă.
+        \item \textbf{Mulțime compactă:} Bila închisă \(\overline{B}(0, 1)\) este compactă (conform Teoremei Heine-Borel, este închisă și mărginită). Bila deschisă \(B(0, 1)\) \textbf{nu este} compactă.
+    \end{itemize}
+\end{example}
+
+\section{Exerciții}
+
+\begin{exercise}[Calculul limitei folosind subșiruri]
+    Fie șirul definit prin:
+    \[
+        x_n = a(-1)^{n+1} \ln\left(1+\frac{1}{2n}\right) + \cos\left(\frac{n\pi}{2}\right), \quad a \in \R.
+    \]
+    Studiați existența limitei \(\lim_{n \to \infty} x_n\).
+    
+    \begin{solution}
+        \textbf{Motivație:} Prezența termenului \((-1)^{n+1}\) (care alternează) și a funcției \(\cos(\frac{n\pi}{2})\) (care are o periodicitate de 4) ne indică faptul că șirul ar putea oscila. Pentru a demonstra că limita nu există, cel mai simplu mod este să extragem subșiruri (grupând termenii pe parități / clase de resturi modulo 4) și să arătăm că acestea tind către valori diferite.
+        
+        Termenul \(\ln\left(1+\frac{1}{2n}\right) \to 0\). Vom analiza 4 subșiruri, în funcție de forma lui \(n\):
+        \begin{itemize}
+            \item \(n = 4k\): \(\cos(2k\pi) = 1\), \((-1)^{4k+1} = -1\). \(\lim x_{4k} = a(-1)(0) + 1 = 1\).
+            \item \(n = 4k+1\): \(\cos(2k\pi + \frac{\pi}{2}) = 0\), \((-1)^{4k+2} = 1\). \(\lim x_{4k+1} = 0\).
+            \item \(n = 4k+2\): \(\cos(2k\pi + \pi) = -1\), \((-1)^{4k+3} = -1\). \(\lim x_{4k+2} = -1\).
+            \item \(n = 4k+3\): \(\cos(2k\pi + \frac{3\pi}{2}) = 0\), \((-1)^{4k+4} = 1\). \(\lim x_{4k+3} = 0\).
+        \end{itemize}
+        Subșirurile au limite diferite (\(1\), \(0\), \(-1\)), deci șirul \textbf{nu este convergent}.
+    \end{solution}
+\end{exercise}
+
+\begin{exercise}[Criteriul D'Alembert și Raabe-Duhamel]
+    Studiați natura seriei \(\displaystyle \sum_{n=1}^\infty \frac{a^n \cdot n!}{n^n}\), cu \(a > 0\).
+    
+    \begin{solution}
+        \textbf{Motivație:} Prezența factorialului \(n!\) și a puterilor \(a^n\) și \(n^n\) este semnalul clasic că trebuie să folosim \textbf{Criteriul Raportului (D'Alembert)}. Acesta face ca termenii asemenea să se simplifice foarte frumos (\(\frac{(n+1)!}{n!} = n+1\)). Dacă limita ne dă \(1\) (cazul de eșec al lui D'Alembert), trecem la \textbf{Raabe-Duhamel}, care analizează următorul termen din dezvoltare pentru a sparge egalitatea.
+        
+        Aplicăm Criteriul raportului:
+        \[
+            l = \lim_{n \to \infty} \frac{x_{n+1}}{x_n} = \lim_{n \to \infty} a \left(\frac{n}{n+1}\right)^n = \frac{a}{e}.
+        \]
+        \begin{itemize}
+            \item Dacă \(a < e \implies l < 1\), seria este \textbf{convergentă}.
+            \item Dacă \(a > e \implies l > 1\), seria este \textbf{divergentă}.
+            \item Dacă \(a = e \implies l = 1\), aplicăm Criteriul Raabe-Duhamel:
+            \[
+                L = \lim_{n \to \infty} n \left( \frac{x_n}{x_{n+1}} - 1 \right) = \lim_{x \to 0} \frac{(1+x)^{1/x}/e - 1}{x} = -\frac{1}{2} < 1.
+            \]
+            Deci, pentru \(a=e\), seria este \textbf{divergentă}.
+        \end{itemize}
+    \end{solution}
+\end{exercise}
+
+\begin{exercise}[Aplicație: Formula lui Stirling]
+    Reluați exercițiul anterior pentru \(a=e\) folosind Formula lui Stirling: \(n! \sim \sqrt{2\pi n} \left(\frac{n}{e}\right)^n\).
+    
+    \begin{solution}
+        \textbf{Motivație:} Avem de calculat o limită de forma \(\sqrt[n]{n!}\). Când vedem radical de ordin \(n\) peste un factorial, ne gândim imediat la \textbf{Criteriul Rădăcinii (Cauchy)}. Pentru a scăpa de factorialul de sub radical, \textbf{Formula lui Stirling} este unealta perfectă, deoarece transformă factorialul într-o expresie cu puteri, de unde radicalul se extrage trivial.
+        
+        Aplicăm Criteriul rădăcinii:
+        \[
+            l = \lim_{n \to \infty} \sqrt[n]{x_n} = \lim_{n \to \infty} \frac{e}{n} \sqrt[n]{n!}.
+        \]
+        Înlocuind Stirling: \(\sqrt[n]{n!} \sim \sqrt[n]{\sqrt{2\pi n} \left(\frac{n}{e}\right)^n} = (2\pi n)^{\frac{1}{2n}} \cdot \frac{n}{e}\).
+        Cum \((2\pi n)^{\frac{1}{2n}} \to 1\), obținem \(l = \frac{e}{n} \cdot \frac{n}{e} = 1\).
+        Pentru \(a=e\), termenul general \(x_n \sim \sqrt{2\pi n} \to \infty \neq 0\), deci seria este \textbf{divergentă} (condiția necesară).
+    \end{solution}
+\end{exercise}
+
+\begin{exercise}[Criteriul comparației cu limită]
+    Studiați natura seriei \(\displaystyle \sum_{n=1}^\infty \tan\left( \frac{2}{\sqrt{n^2+n+1} + \sqrt{n^2-n+1}} \right)\).
+    
+    \begin{solution}
+        \textbf{Motivație:} Termenul general arată complicat (funcție tangentă, radicali), dar pentru \(n \to \infty\) putem găsi un \textit{echivalent asimptotic} (dând factor forțat pe \(n^2\) sub radicali). Dacă observăm că termenul se comportă ca \(\frac{1}{n}\), folosim \textbf{Criteriul Comparației cu Limita} pentru a compara seria noastră cu seria armonică \(\sum \frac{1}{n}\), deoarece știm deja că aceasta din urmă este divergentă.
+        
+        Pentru \(n \to \infty\), numitorul este \(\sim 2n\), deci argumentul tangentelor \(\sim \frac{1}{n}\).
+        Alegem \(y_n = \frac{1}{n}\) (seria armonică, divergentă). Calculăm limita raportului:
+        \[
+            \lim_{n \to \infty} \frac{x_n}{y_n} = \lim_{n \to \infty} \frac{\tan\left( \frac{2n}{\sqrt{n^2+n+1} + \sqrt{n^2-n+1}} \right)}{1/n} = 1 \in (0, \infty).
+        \]
+        Seriile au aceeași natură. Cum \(\sum \frac{1}{n}\) este divergentă, rezultă că și seria noastră este \textbf{divergentă}.
+    \end{solution}
+\end{exercise}
+
+\end{document}
