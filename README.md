@@ -2,4 +2,5 @@
 Materiale pentru tutoriatul de CDI, din cadrul FMI, anul 2026-2027
 
 - [x] Tutoriatul 1 (ADDED)
-- [] Tutoriatul x, x >= 2 (NOT added)
+- [X] Tutoriatul 2 (ADDED) 
+- [] Tutoriatul x, x >= 3 (NOT added)
